@@ -224,6 +224,8 @@ class Server:
             )
         except asyncio.TimeoutError:
             logger.info(self._get_log("Election timed out — retrying"))
+            # random sleep
+            await asyncio.sleep(random.uniform(0.15, 0.3))
             await self.trigger_election()
 
     async def _await_election_result(self):
@@ -276,10 +278,6 @@ class Server:
     async def handle_request_vote_response_rpc(self, response: RequestVoteRPCResponse):
         if response.vote_granted:
             self.election_state.add_vote(response.src_server)
-            if self.election_state.reached_majority():
-                if self.state != State.LEADER:  # already a leader
-                    logger.info(self._get_log("Became LEADER"))
-                    self.state = State.LEADER
         elif response.term > self.current_term:
             self.current_term = response.term
             self.state = State.FOLLOWER
