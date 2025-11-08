@@ -7,4 +7,6 @@ requires-python = ">=3.13"
 dependencies = [
     "asyncio>=4.0.0",
     "loguru>=0.7.3",
+    "sortedcontainers>=2.4.0",
+    "sortedcontainers-stubs>=2.4.3",
 ]

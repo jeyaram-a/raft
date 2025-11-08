@@ -1,11 +1,19 @@
-from raft.common_models import ServerID
-from typing import List, Set, Dict, Callable, Awaitable, Any
+from dataclasses import dataclass
+from typing import Any, Awaitable, Callable, Dict, List
 
 from loguru import logger
 
-from dataclasses import dataclass
+from raft.common_models import ServerID
 
 RecvCallback = Callable[[Any], Awaitable[None]]
+
+
+class ClientHandle:
+    id: ServerID
+
+    async def send(self, msg: Any):
+        logger.info(f"Client: {ServerID} Sending msg {msg}")
+
 
 @dataclass
 class BiDirectionalLink:
@@ -13,7 +21,7 @@ class BiDirectionalLink:
     b: ServerID
     active: bool
 
-    def __init__(self, a: ServerID, b: ServerID, active:bool = True) -> None:
+    def __init__(self, a: ServerID, b: ServerID, active: bool = True) -> None:
         self.a = a
         self.b = b
         self.active = active
@@ -39,13 +47,12 @@ class Network:
 
         self.links = links
         self.recv_callback = {}
-    
+
     async def send(self, src: ServerID, dst: ServerID, payload: Any):
         link_active = self.links[src][dst]
         if link_active:
             await self.recv_callback[dst](payload)
 
-    
     def register_callback(self, server: ServerID, callback: RecvCallback):
         logger.info(f"Registering callback for {server}")
         if server in self.recv_callback:

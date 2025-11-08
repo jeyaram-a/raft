@@ -1,6 +1,6 @@
-from typing import TypeAlias
-
+from dataclasses import dataclass
 from enum import Enum
+from typing import Optional, TypeAlias
 
 Term: TypeAlias = int
 ServerID: TypeAlias = int
@@ -14,7 +14,57 @@ class State(Enum):
     CANDIDATE = 3
 
 
-class Log:
+class Operation(Enum):
+    PUT = 1
+    GET = 2
+    DEL = 3
+
+
+@dataclass
+class Command:
+    op: Operation
     key: str
-    value: str
+    value: Optional[str]
+
+
+@dataclass
+class Log:
     term: Term
+    index: Index
+    command: Command
+
+
+@dataclass
+class ClientRequest:
+    req_id: int
+
+
+@dataclass
+class ClientResponse:
+    status: bool
+
+
+@dataclass
+class ClientPutRequest(ClientRequest):
+    key: str
+    val: str
+
+
+@dataclass
+class ClientPutResponse(ClientResponse):
+    pass
+
+
+@dataclass
+class ClientGetRequest(ClientRequest):
+    key: str
+
+
+@dataclass
+class ClientGetResponse(ClientResponse):
+    value: str
+
+
+@dataclass
+class ClientDelResponse(ClientResponse):
+    pass

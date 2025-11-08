@@ -1,8 +1,7 @@
-from raft.common_models import Term, ServerID, Log, Index
-
+from dataclasses import dataclass
 from typing import List, Optional
 
-from dataclasses import dataclass
+from raft.common_models import Index, Log, ServerID, Term
 
 
 @dataclass
@@ -26,6 +25,8 @@ class AppendEntriesRPCResponse:
     term: Term
     success: bool = False
     failure_reason: Optional[str] = None
+
+    last_index: Optional[Index] = None
 
 
 @dataclass
