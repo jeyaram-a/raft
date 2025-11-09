@@ -3,7 +3,7 @@ from typing import Any, Awaitable, Callable, Dict, List
 
 from loguru import logger
 
-from raft.common_models import ServerID
+from raft.common_models import ServerID, ClientResponse
 
 RecvCallback = Callable[[Any], Awaitable[None]]
 
@@ -11,8 +11,8 @@ RecvCallback = Callable[[Any], Awaitable[None]]
 class ClientHandle:
     id: ServerID
 
-    async def send(self, msg: Any):
-        logger.info(f"Client: {ServerID} Sending msg {msg}")
+    async def send(self, response: ClientResponse):
+        logger.info(f"Client: {ServerID} Sending response {response}")
 
 
 @dataclass

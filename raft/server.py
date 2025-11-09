@@ -3,9 +3,8 @@ import math
 import random
 import statistics
 import time
-from collections import deque
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, Deque, List, Optional
+from typing import Any, Awaitable, Callable, List, Optional
 
 from loguru import logger
 
@@ -87,8 +86,6 @@ class Server:
 
     state_machine: StateMachine
 
-    pending_requests: Deque[PendingRequest]
-
     def __init__(
         self, my_id: ServerID, nodes_in_cluster: List[ServerID], network: Network
     ) -> None:
@@ -106,8 +103,8 @@ class Server:
 
         self.state = State.FOLLOWER
 
-        self.next_index = []
-        self.match_index = []
+        self.next_index = [0 for _ in nodes_in_cluster]
+        self.match_index = [0 for _ in nodes_in_cluster]
 
         self.heartbeat_timeout = 3
         self.heartbeat_frequency = 1
@@ -123,8 +120,6 @@ class Server:
         self.network.register_callback(self.my_id, self.recv_message)
 
         self.state_machine = StateMachine()
-
-        self.pending_requests = deque()
 
     def _get_log(self, message: str) -> str:
         return f"SERVER:{self.my_id} {message}"
@@ -156,7 +151,7 @@ class Server:
     @property
     def last_log_index(self) -> Index:
         if len(self.logs) == 0:
-            return 0
+            return -1
         return self.logs.peekitem()[0]
 
     @property
@@ -168,8 +163,10 @@ class Server:
     def _become_leader(self):
         logger.info(self._get_log("Becoming LEADER"))
         self.state = State.LEADER
-        self.next_index = [self.last_log_index + 1 for _ in self.peers]
-        self.match_index = [0 for _ in self.peers]
+        self.next_index = [
+            self.last_log_index + 1 for i in range(0, len(self.peers) + 1)
+        ]
+        self.match_index = [0 for i in range(0, len(self.peers) + 1)]
         self.last_heartbeat_time = time.time()
 
     def _become_candidate(self):
@@ -181,7 +178,7 @@ class Server:
         self.election_state.add_vote(self.my_id)
 
     def _become_follower_if_applicable(self, incoming_term: int):
-        if incoming_term > self.current_term and self.state != State.FOLLOWER:
+        if incoming_term > self.current_term:
             logger.info(self._get_log("Becoming FOLLOWER"))
             self.state = State.FOLLOWER
             self.last_heartbeat_time = time.time()
@@ -242,7 +239,6 @@ class Server:
                 request = AppendEntriesRPCRequest(
                     src_server=self.my_id,
                     term=self.current_term,
-                    leader_id=self.my_id,
                     prev_log_index=self.last_log_index,
                     prev_log_term=self.last_log_term,
                     entries=[],
@@ -258,10 +254,8 @@ class Server:
         response_rpc = RequestVoteRPCResponse(
             src_server=self.my_id, term=self.current_term
         )
-        if request.term < self.current_term:
-            response_rpc.vote_granted = False
-            response_rpc.not_grant_reason = "candidate's term < current_term"
-        elif self.voted_for is None or self.voted_for == request.candidate_id:
+
+        if self.voted_for is None or self.voted_for == request.candidate_id:
             self.voted_for = request.candidate_id
             if request.last_log_term > self.last_log_term:
                 response_rpc.vote_granted = True
@@ -276,23 +270,18 @@ class Server:
         await self.send_message(to=request.candidate_id, msg=response_rpc)
 
     async def handle_request_vote_response_rpc(self, response: RequestVoteRPCResponse):
-        if response.vote_granted:
+        self._become_follower_if_applicable(incoming_term=response.term)
+        if response.vote_granted and self.state == State.CANDIDATE:
             self.election_state.add_vote(response.src_server)
-        elif response.term > self.current_term:
-            self.current_term = response.term
-            self.state = State.FOLLOWER
 
     async def handle_append_entries_rpc(self, request: AppendEntriesRPCRequest):
         self._become_follower_if_applicable(incoming_term=request.term)
 
         response = AppendEntriesRPCResponse(
-            src_server=self.my_id, term=self.current_term
+            src_server=self.my_id, term=self.current_term, success=True
         )
 
-        if request.term < self.current_term:
-            response.success = False
-            response.failure_reason = "Leader's term < Follower's term"
-        elif len(request.entries) == 0:  # handle heartbeat
+        if len(request.entries) == 0:  # handle heartbeat
             response.success = True
             self.last_heartbeat_time = time.time()
             if request.leader_commit > self.commit_index:
@@ -300,21 +289,24 @@ class Server:
             response.last_index = self.last_log_index
         else:  # handle actual appendEntries
             log_to_be_inserted = request.entries[0]
-            leader_prev_index = request.prev_log_index
-            leader_prev_term = request.prev_log_term
+            leader_last_log_index = request.prev_log_index
+            leader_last_log_term = request.prev_log_term
 
-            index_to_be_inserted = leader_prev_index + 1
+            index_to_be_inserted = leader_last_log_index + 1
 
-            log_at_leader_index: Optional[Log] = None
-            if leader_prev_index < self.last_log_index:
-                log_at_leader_index = self.logs.get(leader_prev_index)
+            last_leader_log: Optional[Log] = None
+            if leader_last_log_index < self.last_log_index:
+                last_leader_log = self.logs.get(leader_last_log_index)
 
             if (
-                log_at_leader_index is None
-                or log_at_leader_index.term != self.logs[leader_prev_index].term
+                leader_last_log_index != -1
+                and (  # leader_last_log_index == -1 means this is the first entry in leader
+                    last_leader_log is None
+                    or last_leader_log.term != self.logs[leader_last_log_index].term
+                )
             ):
                 response.success = False
-                response.failure_reason = f"No entries in follower for {leader_prev_index} and {leader_prev_term}"
+                response.failure_reason = f"No entries in follower for {leader_last_log_index} and {leader_last_log_term}"
                 await self.send_message(to=request.src_server, msg=response)
                 return
 
@@ -334,16 +326,39 @@ class Server:
             if request.leader_commit > self.commit_index:
                 self.commit_index = min(request.leader_commit, log_to_be_inserted.index)
             response.last_index = self.last_log_index
+            response.success = True
 
         await self.send_message(to=request.src_server, msg=response)
+
+    async def _await_client_sync(self, server: ServerID, sync_index: Index):
+        while self.state == State.LEADER:
+            if self.next_index[server] > sync_index:  # synced sync_index
+                return
+            await asyncio.sleep(0.1)
+
+    async def _await_client_sync_with_timeout(
+        self, server: ServerID, sync_index: Index, timeout: int = 5
+    ):
+        try:
+            return await asyncio.wait_for(
+                self._await_client_sync(server=server, sync_index=sync_index),
+                timeout=timeout,
+            )
+        except asyncio.TimeoutError:
+            logger.error(
+                self._get_log(f"Couldn't sync {sync_index} with server {server}")
+            )
 
     async def handle_append_entries_response_rpc(
         self, response: AppendEntriesRPCResponse
     ):
-        if response.term > self.current_term:
-            self.current_term = response.term
-            self.state = State.FOLLOWER
-        elif response.success:
+        # Check
+        self._become_follower_if_applicable(incoming_term=response.term)
+
+        if self.state != State.LEADER:
+            return
+
+        if response.success:
             assert response.last_index is not None, "response.last_index is None"
             assert self.state == State.LEADER, (
                 f"SERVER {self.my_id} is NOT a leader but got a AppendEntriesRPCResponse"
@@ -353,7 +368,43 @@ class Server:
                 self.match_index[response.src_server] + 1
             )
         elif not response.success:
-            self.next_index[response.src_server] -= 1
+            next_index_for_server = self.next_index[response.src_server]
+            if next_index_for_server > 0:
+                next_index_for_server -= 1
+                self.next_index[response.src_server] -= 1
+            n_minus_1_index = next_index_for_server
+            n_minus_1_log = self.logs.get(n_minus_1_index)
+            n_minus_2_index = n_minus_1_index - 1
+            n_minus_2_log = self.logs.get(n_minus_2_index)
+
+            prev_log_send_request: AppendEntriesRPCRequest
+            if (
+                n_minus_1_log is None or n_minus_2_log is None
+            ):  # nothing sent or first sent. So re-send first log
+                first_log_entry = self.logs.get(self.last_log_index)
+                assert first_log_entry is not None, "First log entry is none"
+                prev_log_send_request = AppendEntriesRPCRequest(
+                    src_server=self.my_id,
+                    term=0,
+                    prev_log_index=-1,
+                    prev_log_term=0,
+                    entries=[first_log_entry],
+                    leader_commit=self.commit_index,
+                )
+            else:
+                prev_log_send_request = AppendEntriesRPCRequest(
+                    src_server=self.my_id,
+                    term=self.current_term,
+                    prev_log_index=n_minus_1_log.index,
+                    prev_log_term=n_minus_1_log.term,
+                    entries=[n_minus_1_log],
+                    leader_commit=self.commit_index,
+                )
+            await self.send_message(response.src_server, msg=prev_log_send_request)
+            await self._await_client_sync_with_timeout(
+                server=response.src_server, sync_index=next_index_for_server
+            )
+
         await self.advance_commit_index()
 
     async def recv_message(self, msg: Any):
@@ -372,25 +423,19 @@ class Server:
 
     async def advance_commit_index(self):
         if self.state == State.LEADER:
-            start = self.commit_index
-            median = int(
-                statistics.median(self.match_index)
-            )  # int cast is safe because we always have odd number of servers
-            if self.commit_index >= median:
-                return
-            self.commit_index = median
-            end = self.commit_index
-
-            while self.pending_requests:
-                pending_request = self.pending_requests.popleft()
-                if pending_request.index >= start and pending_request.index <= end:
-                    assert self.logs[pending_request.index] is not None, (
-                        "log for pending request not available"
-                    )
-                    self.state_machine.apply(self.logs[pending_request.index].command)
-                    await pending_request.callback()
-                else:
-                    break
+            all_matched_indices = sorted(
+                [self.last_log_index] + list(self.match_index), reverse=True
+            )
+            N = len(all_matched_indices)
+            majority_replicated_index = all_matched_indices[N // 2]
+            majority_replicated_log = self.logs.get(majority_replicated_index)
+            if (
+                majority_replicated_index > self.commit_index
+                and majority_replicated_index <= self.last_log_index
+                and majority_replicated_log is not None
+                and majority_replicated_log.term == self.current_term
+            ):
+                self.commit_index = majority_replicated_index
 
     async def send_message(self, to: ServerID, msg: Any):
         await self.network.send(self.my_id, to, msg)
@@ -400,6 +445,30 @@ class Server:
     ) -> Callable[[], Awaitable[None]]:
         response = ClientPutResponse(req_id=request.req_id, status=True)
         return lambda: client_handle.send(response)
+
+    async def _await_for_replication(self, waiting_for_index: int) -> bool:
+        while self.state == State.LEADER:
+            if self.commit_index >= waiting_for_index:
+                return True
+        await asyncio.sleep(0.1)
+
+        return self.state == State.LEADER
+
+    async def _await_replication_with_timeout(
+        self, client_req_id: int, waiting_for_index: int, timeout: int
+    ) -> bool:
+        try:
+            return await asyncio.wait_for(
+                self._await_for_replication(waiting_for_index=waiting_for_index),
+                timeout=timeout,
+            )
+        except asyncio.TimeoutError:
+            logger.error(
+                self._get_log(
+                    f"Client request Id:{client_req_id} not replicated with timeout"
+                )
+            )
+            return False
 
     async def put(self, client_handle: ClientHandle, request: ClientPutRequest):
         if self.state != State.LEADER:
@@ -412,21 +481,20 @@ class Server:
         append_entry_rpc = AppendEntriesRPCRequest(
             src_server=self.my_id,
             term=self.current_term,
-            leader_id=self.my_id,
             prev_log_term=self.last_log_term,
             prev_log_index=self.last_log_index,
             leader_commit=self.commit_index,
             entries=[log],
         )
         await self.send_to_peers(msg=append_entry_rpc)
-        self.pending_requests.append(
-            PendingRequest(
-                index=self.last_log_index,
-                callback=self.callback_post_replication(
-                    client_handle=client_handle, request=request
-                ),
-            )
+        replication_status = await self._await_replication_with_timeout(
+            request.req_id, log.index, timeout=5
         )
+        self.state_machine.apply(log.command)
+        client_response = ClientPutResponse(
+            req_id=request.req_id, status=replication_status
+        )
+        await client_handle.send(client_response)
 
     async def start(self):
         asyncio.create_task(self._heartbeat_checker())

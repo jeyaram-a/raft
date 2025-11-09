@@ -9,7 +9,6 @@ class AppendEntriesRPCRequest:
     src_server: ServerID
 
     term: Term
-    leader_id: ServerID
 
     prev_log_index: Index
     prev_log_term: Term
