@@ -41,6 +41,7 @@ class ClientRequest:
 
 @dataclass
 class ClientResponse:
+    req_id: int
     status: bool
 
 

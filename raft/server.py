@@ -398,7 +398,7 @@ class Server:
     def callback_post_replication(
         self, client_handle: ClientHandle, request: ClientPutRequest
     ) -> Callable[[], Awaitable[None]]:
-        response = ClientPutResponse(status=True)
+        response = ClientPutResponse(req_id=request.req_id, status=True)
         return lambda: client_handle.send(response)
 
     async def put(self, client_handle: ClientHandle, request: ClientPutRequest):
