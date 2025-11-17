@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, Optional
 
 from raft.common_models import Command, Operation
 
@@ -15,3 +15,6 @@ class StateMachine:
             self.data[command.key] = command.value
         elif command.op == Operation.DEL:
             del self.data[command.key]
+
+    def get(self, key: str) -> Optional[str]:
+        return self.data.get(key)

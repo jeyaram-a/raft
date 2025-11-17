@@ -24,7 +24,7 @@ class Operation(Enum):
 class Command:
     op: Operation
     key: str
-    value: Optional[str]
+    value: Optional[str] = None
 
 
 @dataclass
@@ -43,6 +43,8 @@ class ClientRequest:
 class ClientResponse:
     req_id: int
     status: bool
+    redirect_leader: Optional[ServerID] = None
+
 
 
 @dataclass
@@ -63,7 +65,12 @@ class ClientGetRequest(ClientRequest):
 
 @dataclass
 class ClientGetResponse(ClientResponse):
-    value: str
+    value: Optional[str] = None
+
+
+@dataclass
+class ClientDelRequest(ClientRequest):
+    key: str
 
 
 @dataclass

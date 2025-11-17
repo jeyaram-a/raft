@@ -1,0 +1,195 @@
+2025-11-17 10:35:55.144 | INFO     | raft.network:register_callback:57 - Registering callback for 0
+2025-11-17 10:35:55.144 | INFO     | raft.network:register_callback:57 - Registering callback for 1
+2025-11-17 10:35:55.144 | INFO     | raft.network:register_callback:57 - Registering callback for 2
+2025-11-17 10:35:55.144 | INFO     | raft.network:register_callback:57 - Registering callback for 3
+2025-11-17 10:35:55.144 | INFO     | raft.network:register_callback:57 - Registering callback for 4
+2025-11-17 10:35:55.144 | INFO     | raft.server:_heartbeat_checker:206 - SERVER:0 Starting heartbeat checker
+2025-11-17 10:35:55.144 | INFO     | raft.server:_heartbeat_checker:206 - SERVER:1 Starting heartbeat checker
+2025-11-17 10:35:55.144 | INFO     | raft.server:_heartbeat_checker:206 - SERVER:2 Starting heartbeat checker
+2025-11-17 10:35:55.145 | INFO     | raft.server:_heartbeat_checker:206 - SERVER:3 Starting heartbeat checker
+2025-11-17 10:35:55.145 | INFO     | raft.server:_heartbeat_checker:206 - SERVER:4 Starting heartbeat checker
+2025-11-17 10:35:58.144 | INFO     | raft.server:_heartbeat_checker:214 - SERVER:0 Election timeout passed. Triggering election
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_candidate:183 - SERVER:0 Becoming CANDIDATE
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg RequestVoteRPCRequest(src_server=0, term=1, candidate_id=0, last_log_index=-1, last_log_term=0)
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_follower_if_applicable:192 - SERVER:1 Becoming FOLLOWER
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg RequestVoteRPCResponse(src_server=1, term=1, vote_granted=True, not_grant_reason=None)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg RequestVoteRPCRequest(src_server=0, term=1, candidate_id=0, last_log_index=-1, last_log_term=0)
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_follower_if_applicable:192 - SERVER:2 Becoming FOLLOWER
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg RequestVoteRPCResponse(src_server=2, term=1, vote_granted=True, not_grant_reason=None)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg RequestVoteRPCRequest(src_server=0, term=1, candidate_id=0, last_log_index=-1, last_log_term=0)
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_follower_if_applicable:192 - SERVER:3 Becoming FOLLOWER
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg RequestVoteRPCResponse(src_server=3, term=1, vote_granted=True, not_grant_reason=None)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg RequestVoteRPCRequest(src_server=0, term=1, candidate_id=0, last_log_index=-1, last_log_term=0)
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_follower_if_applicable:192 - SERVER:4 Becoming FOLLOWER
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg RequestVoteRPCResponse(src_server=4, term=1, vote_granted=True, not_grant_reason=None)
+2025-11-17 10:35:58.145 | INFO     | raft.server:_become_leader:173 - SERVER:0 Becoming LEADER
+2025-11-17 10:35:58.145 | INFO     | raft.server:trigger_election:240 - SERVER:0 Post election state: State.LEADER
+2025-11-17 10:35:58.145 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:58.145 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:35:58.145 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:58.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:58.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:35:59.146 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:35:59.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:00.146 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:00.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:00.146 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:00.146 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:00.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:00.147 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:00.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:00.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:01.147 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:01.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:02.147 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:02.147 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:02.148 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:02.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:02.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:03.148 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:03.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:04.148 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:04.148 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:04.149 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:04.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:04.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:05.149 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:05.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:06.149 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:06.149 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:06.149 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:06.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:06.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:07.150 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:07.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:08.150 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:08.150 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:08.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:09.151 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:09.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
+2025-11-17 10:36:10.151 | INFO     | raft.server:send_heartbeat:252 - SERVER:0 Sending heartbeats
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:1 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=1, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 1
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:2 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=2, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 2
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:3 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=3, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 3
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:4 Received msg AppendEntriesRPCRequest(src_server=0, term=1, prev_log_index=-1, prev_log_term=0, entries=[], leader_commit=-1)
+2025-11-17 10:36:10.151 | INFO     | raft.server:recv_message:401 - SERVER:0 Received msg AppendEntriesRPCResponse(src_server=4, term=1, success=True, failure_reason=None, last_index=-1)
+2025-11-17 10:36:10.152 | INFO     | raft.server:handle_append_entries_rpc_response:366 - match_index len 5 and incoming index 4
