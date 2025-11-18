@@ -37,6 +37,7 @@ class Log:
 @dataclass
 class ClientRequest:
     req_id: int
+    src_client: ServerID
 
 
 @dataclass

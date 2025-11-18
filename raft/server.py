@@ -23,7 +23,7 @@ from raft.common_models import (
     State,
     Term,
 )
-from raft.network import ClientHandle, Network
+from raft.network import Network
 from raft.persistent_store import PersistentStore
 from raft.rpc import (
     AppendEntriesRPCRequest,
@@ -175,7 +175,7 @@ class Server:
         if len(self.logs) == 0:
             return 0
         return self.logs.peekitem()[1].term
-    
+
     async def revive(self):
         logger.info(f"Reviving {self.my_id}")
         self._alive = True
@@ -186,7 +186,7 @@ class Server:
         self._alive = False
 
     def _become_leader(self):
-        logger.info(self._get_log("Becoming LEADER"))
+        logger.info(self._get_log("Got Majority, Becoming LEADER"))
         self.state = State.LEADER
         self.next_index = [
             self.last_log_index + 1 for i in range(0, len(self.peers) + 1)
@@ -210,6 +210,7 @@ class Server:
             self.last_heartbeat_time = time.time()
             self.current_term = incoming_term
             self.election_state.reset()
+            self.voted_for = None
             self.current_leader = from_server
 
     async def send_to_peers(self, msg: Any):
@@ -226,6 +227,7 @@ class Server:
                 now - self.last_heartbeat_time > self.heartbeat_timeout
                 and self.state == State.FOLLOWER
                 and not self.election_in_progress_lock.locked()
+                and self._alive
             ):
                 logger.info(
                     self._get_log("Election timeout passed. Triggering election")
@@ -235,9 +237,8 @@ class Server:
 
     async def trigger_election(self):
         async with self.election_in_progress_lock:
-            while self.state != State.LEADER:
-                self._become_candidate()
-
+            self._become_candidate()
+            while self.state == State.CANDIDATE:
                 request_vote_rpc = RequestVoteRPCRequest(
                     src_server=self.my_id,
                     term=self.current_term,
@@ -250,6 +251,9 @@ class Server:
                     await asyncio.wait_for(
                         self._await_election_result(), timeout=self.election_timeout
                     )
+                    if self.state == State.LEADER:
+                        await self.send_heartbeat()
+                        
                 except asyncio.TimeoutError:
                     logger.info(self._get_log("Election timed out — retrying"))
                     await asyncio.sleep(random.uniform(0.15, 0.3))
@@ -263,18 +267,21 @@ class Server:
             await asyncio.sleep(0.1)
 
     async def send_heartbeat(self):
+        request = AppendEntriesRPCRequest(
+            src_server=self.my_id,
+            term=self.current_term,
+            prev_log_index=self.last_log_index,
+            prev_log_term=self.last_log_term,
+            entries=[],
+            leader_commit=self.commit_index,
+        )
+        await self.send_to_peers(msg=request)
+
+    async def send_periodic_heartbeats(self):
         while True:
-            if self.state == State.LEADER:
+            if self.state == State.LEADER and self._alive:
                 logger.info(self._get_log("Sending heartbeats"))
-                request = AppendEntriesRPCRequest(
-                    src_server=self.my_id,
-                    term=self.current_term,
-                    prev_log_index=self.last_log_index,
-                    prev_log_term=self.last_log_term,
-                    entries=[],
-                    leader_commit=self.commit_index,
-                )
-                await self.send_to_peers(msg=request)
+                await self.send_heartbeat()
 
             await asyncio.sleep(self.heartbeat_frequency)
 
@@ -286,9 +293,16 @@ class Server:
         response = RequestVoteRPCResponse(src_server=self.my_id, term=self.current_term)
 
         if request.term < self.current_term:
+            response.vote_granted = False
             response.not_grant_reason = "candidate term < current term"
             await self.send_message(to=request.candidate_id, msg=response)
             return
+
+        logger.info(
+            self._get_log(
+                f"voted for {self.voted_for}, last_log_term: {self.last_log_term}, last_log_index: {self.last_log_index}, term: {self.current_term}"
+            )
+        )
 
         if self.voted_for is None or self.voted_for == request.candidate_id:
             self.voted_for = request.candidate_id
@@ -324,9 +338,16 @@ class Server:
         if len(request.entries) == 0:
             response.success = True
             self.last_heartbeat_time = time.time()
+            last_commit_index = self.commit_index
             if request.leader_commit > self.commit_index:
-                self.commit_index = request.leader_commit
+                self.commit_index = min(request.leader_commit, self.last_log_index)
+            # apply all the logs what the LEADER has committed
+            for i in range(last_commit_index + 1, self.commit_index+1):
+                log = self.logs.get(i)
+                assert log is not None, "Log should be present"
+                self.state_machine.apply(log.command)
             response.last_index = self.last_log_index
+            
             await self.send_message(to=request.src_server, msg=response)
             return
 
@@ -354,8 +375,14 @@ class Server:
         for entry in request.entries:
             self.logs[entry.index] = entry
 
+        last_commit_index = self.commit_index
         if request.leader_commit > self.commit_index:
             self.commit_index = min(request.leader_commit, self.last_log_index)
+
+        for i in range(last_commit_index + 1, self.commit_index):
+            log = self.logs.get(i)
+            assert log is not None, "Log should be present"
+            self.state_machine.apply(log.command)
 
         response.last_index = self.last_log_index
         response.success = True
@@ -376,9 +403,6 @@ class Server:
             assert response.last_index is not None, "response.last_index is None"
             assert self.state == State.LEADER, (
                 f"SERVER {self.my_id} is NOT a leader but got a AppendEntriesRPCResponse"
-            )
-            logger.info(
-                f"match_index len {len(self.match_index)} and incoming index {response.src_server}"
             )
             self.match_index[response.src_server] = response.last_index
             self.next_index[response.src_server] = (
@@ -414,6 +438,8 @@ class Server:
         await self.send_message(response.src_server, msg=request)
 
     async def recv_message(self, msg: Any):
+        if not self._alive:
+            return
         logger.info(self._get_log(f"Received msg {msg}"))
         match msg:
             case RequestVoteRPCRequest():
@@ -424,6 +450,12 @@ class Server:
                 await self.handle_append_entries_rpc(request=msg)
             case AppendEntriesRPCResponse():
                 await self.handle_append_entries_rpc_response(response=msg)
+            case ClientGetRequest():
+                await self.get(msg)
+            case ClientPutRequest():
+                await self.put(msg)
+            case ClientDelRequest():
+                await self.delete(msg)
             case _:
                 logger.error(self._get_log("Unmateched msg"))
 
@@ -444,12 +476,6 @@ class Server:
 
     async def send_message(self, to: ServerID, msg: Any):
         await self.network.send(self.my_id, to, msg)
-
-    def callback_post_replication(
-        self, client_handle: ClientHandle, request: ClientPutRequest
-    ) -> Callable[[], Awaitable[None]]:
-        response = ClientPutResponse(req_id=request.req_id, status=True)
-        return lambda: client_handle.send(response)
 
     async def _await_for_replication(self, waiting_for_index: int) -> bool:
         while self.state == State.LEADER:
@@ -475,9 +501,19 @@ class Server:
             )
             return False
 
-    async def put(self, client_handle: ClientHandle, request: ClientPutRequest):
+    async def put(self, request: ClientPutRequest):
+        logger.info(self._get_log(f"Got request {request}"))
         if self.state != State.LEADER:
+            await self.send_message(
+                request.src_client,
+                ClientPutResponse(
+                    req_id=request.req_id,
+                    status=False,
+                    redirect_leader=self.current_leader,
+                ),
+            )
             return
+
         command: Command = Command(op=Operation.PUT, key=request.key, value=request.val)
         log = Log(
             term=self.current_term, index=self.last_log_index + 1, command=command
@@ -499,10 +535,19 @@ class Server:
         client_response = ClientPutResponse(
             req_id=request.req_id, status=replication_status
         )
-        await client_handle.send(client_response)
+        await self.send_message(request.src_client, client_response)
 
-    async def delete(self, client_handle: ClientHandle, request: ClientDelRequest):
+    async def delete(self, request: ClientDelRequest):
+        logger.info(self._get_log(f"Got request {request}"))
         if self.state != State.LEADER:
+            await self.send_message(
+                request.src_client,
+                ClientDelResponse(
+                    req_id=request.req_id,
+                    status=False,
+                    redirect_leader=self.current_leader,
+                ),
+            )
             return
         command: Command = Command(op=Operation.DEL, key=request.key)
         log = Log(
@@ -525,10 +570,19 @@ class Server:
         client_response = ClientDelResponse(
             req_id=request.req_id, status=replication_status
         )
-        await client_handle.send(client_response)
+        await self.send_message(request.src_client, client_response)
 
-    async def get(self, client_handle: ClientHandle, request: ClientGetRequest):
+    async def get(self, request: ClientGetRequest):
+        logger.info(self._get_log(f"Got request {request}"))
         if self.state != State.LEADER:
+            await self.send_message(
+                request.src_client,
+                ClientGetResponse(
+                    req_id=request.req_id,
+                    status=False,
+                    redirect_leader=self.current_leader,
+                ),
+            )
             return
         val = self.state_machine.get(request.key)
         client_response = ClientGetResponse(
@@ -536,8 +590,8 @@ class Server:
             status=True,
             value=val,
         )
-        await client_handle.send(client_response)
+        await self.send_message(request.src_client, client_response)
 
     async def start(self):
         asyncio.create_task(self._heartbeat_checker())
-        asyncio.create_task(self.send_heartbeat())
+        asyncio.create_task(self.send_periodic_heartbeats())

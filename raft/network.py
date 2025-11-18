@@ -3,16 +3,9 @@ from typing import Any, Awaitable, Callable, Dict, List
 
 from loguru import logger
 
-from raft.common_models import ServerID, ClientResponse
+from raft.common_models import ServerID
 
 RecvCallback = Callable[[Any], Awaitable[None]]
-
-
-class ClientHandle:
-    id: ServerID
-
-    async def send(self, response: ClientResponse):
-        logger.info(f"Client: {ServerID} Sending response {response}")
 
 
 @dataclass
@@ -33,6 +26,7 @@ class Network:
     recv_callback: Dict[ServerID, RecvCallback]
 
     def __init__(self, nodes: List[ServerID]) -> None:
+        self.nodes = nodes
         links: Dict[ServerID, Dict[ServerID, bool]] = {}
         for node1 in nodes:
             for node2 in nodes:
@@ -47,6 +41,25 @@ class Network:
 
         self.links = links
         self.recv_callback = {}
+    
+    def register_node(self, new_node: ServerID):
+        for node in self.nodes:
+            if node not in self.links:
+                self.links[node] = {}
+            if new_node not in self.links:
+                self.links[new_node] = {}
+            self.links[node][new_node] = True
+            self.links[new_node][node] = True
+        self.nodes.append(new_node)
+
+
+    async def kill_link(self, src: ServerID, dst: ServerID):
+        self.links[src][dst] = False
+        self.links[dst][src] = False
+
+    async def revive_link(self, src: ServerID, dst: ServerID):
+        self.links[src][dst] = True
+        self.links[dst][src] = True
 
     async def send(self, src: ServerID, dst: ServerID, payload: Any):
         link_active = self.links[src][dst]
