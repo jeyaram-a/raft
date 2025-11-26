@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Dict, List
+from multiprocessing import Queue
 
 from loguru import logger
 
 from raft.common_models import ServerID
+
 
 RecvCallback = Callable[[Any], Awaitable[None]]
 
@@ -24,8 +26,9 @@ class Network:
     nodes: List[ServerID]
     links: Dict[ServerID, Dict[ServerID, bool]]
     recv_callback: Dict[ServerID, RecvCallback]
+    event_queue: Queue
 
-    def __init__(self, nodes: List[ServerID]) -> None:
+    def __init__(self, nodes: List[ServerID], event_queue: Queue) -> None:
         self.nodes = nodes
         links: Dict[ServerID, Dict[ServerID, bool]] = {}
         for node1 in nodes:
@@ -41,7 +44,8 @@ class Network:
 
         self.links = links
         self.recv_callback = {}
-    
+        self.event_queue = event_queue
+
     def register_node(self, new_node: ServerID):
         for node in self.nodes:
             if node not in self.links:
@@ -51,7 +55,6 @@ class Network:
             self.links[node][new_node] = True
             self.links[new_node][node] = True
         self.nodes.append(new_node)
-
 
     async def kill_link(self, src: ServerID, dst: ServerID):
         self.links[src][dst] = False

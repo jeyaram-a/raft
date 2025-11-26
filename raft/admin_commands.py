@@ -31,7 +31,7 @@ class AdminCommand:
             self.b = parts[3].strip()
 
 
-class AdminCommandController:
+class CommandController:
     _servers: Dict[ServerID, Server]
     _network: Network
     _client: Client
@@ -62,7 +62,9 @@ class AdminCommandController:
                 await self._servers[server_to_be_revived].revive()
                 for server in self._servers.values():
                     if server.my_id != server_to_be_revived:
-                        await self._network.revive_link(server.my_id, server_to_be_revived)
+                        await self._network.revive_link(
+                            server.my_id, server_to_be_revived
+                        )
                 await self._network.revive_link(server_to_be_revived, self._client._id)
             elif command.operation == "show":
                 server_id: ServerID = int(command.a)

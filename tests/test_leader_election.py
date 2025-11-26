@@ -5,7 +5,7 @@ import pytest
 from raft.common_models import State
 from raft.network import Network
 from raft.server import Server
-from raft.admin_commands import AdminCommandController
+from raft.admin_commands import CommandController
 from raft.client import Client
 
 from typing import List
@@ -47,7 +47,7 @@ async def test_leader_election_after_kill():
     }
     client = Client(10, servers, network)
 
-    controller = AdminCommandController(servers=servers, network=network, client=client)
+    controller = CommandController(servers=servers, network=network, client=client)
 
     for server in servers.values():
         await server.start()
@@ -59,7 +59,7 @@ async def test_leader_election_after_kill():
     for server in servers.values():
         if server.state == State.LEADER and server._alive:
             leaders.append(server)
-    
+
     assert len(leaders) == 1, "There are more than one leader"
 
     old_leader = leaders[0]
@@ -71,8 +71,11 @@ async def test_leader_election_after_kill():
     for server in servers.values():
         if server.state == State.LEADER and server._alive:
             leaders.append(server)
-    
+
     assert len(leaders) == 1, "There are more than one leader"
     new_leader = leaders[0]
 
-    assert old_leader.my_id != new_leader.my_id, "Old leader is killed and cannot be active"
+    assert old_leader.my_id != new_leader.my_id, (
+        "Old leader is killed and cannot be active"
+    )
+

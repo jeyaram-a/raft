@@ -2,7 +2,7 @@ import asyncio
 
 from loguru import logger
 
-from raft.admin_commands import AdminCommandController
+from raft.admin_commands import CommandController
 from raft.client import Client
 from raft.network import Network
 from raft.server import Server
@@ -28,7 +28,7 @@ async def main():
     await server3.start()
     await server4.start()
 
-    admin_command_controller = AdminCommandController(
+    admin_command_controller = CommandController(
         servers=servers, network=network, client=client
     )
 
